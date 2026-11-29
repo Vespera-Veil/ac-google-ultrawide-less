@@ -1,227 +1,148 @@
-/* ============================================================
-   AC-Baidu 21:9 终极铺满修正 (核弹级去边距 + AI概览修复)
-   ============================================================ */
-
-/* 颜色定义 */
-@main-bg: #191919;
-@card-bg: #242424;
-@border-color: #383838;
-@text-main: #e8eaed;
-@text-sub: #9aa0a6;
-@link-blue: #8ab4f8;
-
-/* 1. 根基重置：强制打破所有宽度限制 */
-html, body, body[google] {
-    background-color: @main-bg !important;
-    color: @text-main !important;
-    overflow-x: hidden;
-    /* 强制最小宽度为屏幕宽度，防止被压缩 */
-    min-width: 100vw !important;
-    width: 100vw !important;
-}
-
-/* 2. 【核弹修复】选中所有可能限制宽度的容器，全部强制铺满 */
-/* .mw 是 Google 限制内容最大宽度的核心类，必须杀掉 */
-#wrapper, #cnt, #rcnt, #main, #center_col, .mw, #center_col.mw, 
-.col, .main, #appbar, .sfbg, .ctr-p, #hdtbSum, #searchform, #rhs, #botstuff {
-    width: 100% !important;
-    max-width: 100vw !important;
-    min-width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    position: static !important; /* 解除定位限制 */
-    background-color: @main-bg !important;
-    float: none !important; /* 禁止浮动 */
-}
-
-/* 修复 #rcnt 可能存在的 Flex 布局导致的留白 */
-#rcnt {
-    display: block !important;
-}
-
-/* 3. 搜索结果网格系统 (4列) */
-body[google] {
-    /* 结果列表容器 */
-    /* 只给确实含有网页/视频标题卡片的结果容器分栏。
-       图片页虽然也叫 #rso，但没有 .vt6azd/.g 中的 h3，不能套用此规则。 */
-    #rso:has(.vt6azd h3, .g h3),
-    [data-micp-id="rso"]:has(.vt6azd h3, .g h3),
-    .srg:has(.vt6azd h3, .g h3) {
+/* AC 百度 · Google 超宽屏对齐卡片布局 */
+body[google]:has(#rso h3):not(:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result, .sh-dgr__content, .sh-dlr__list-result, a[href*="udm=2"] [aria-current="page"], a[href*="udm=2"] [selected], a[href*="tbm=isch"] [aria-current="page"])) {
+    #rcnt {
         display: block !important;
-        column-count: 5 !important; /* 列数，可根据喜好改为 5 */
-        column-gap: 20px !important;
-        
-        /* 宽度控制：占据屏幕 98% */
-        width: 98vw !important;
-        margin: 20px auto !important;
-        
-        padding: 0 !important;
-        background: transparent !important;
-        height: auto !important;
+        box-sizing: border-box;
+        width: calc(100% - 32px) !important;
+        min-width: 0 !important;
+        max-width: 3280px !important;
+        margin-inline: auto !important;
     }
 
-    /* 拆除干扰容器 */
-    div[two-father], div[two-child] { display: contents !important; }
-
-    /* --- 通用卡片样式 --- */
-    .g, .vt6azd, .Ww4FFb, .nS4V9e, .ULSxyf, .cv2VAd, .mR2p9e, .U6D9v, 
-    .X69S9b, .K8766b, .tJ76ce, .kp-blk, .xpd, .R9S7Wc, .mS8S2c,
-    /* 包含 AI 概览、字典等特殊块 */
-    .MjjYud, 
-    div[two-father] > div, [data-micp-id="rso"] > div {
-        display: inline-block !important;
+    #center_col {
+        box-sizing: border-box;
         width: 100% !important;
-        break-inside: avoid !important; /* 防止卡片被切断 */
-        margin-bottom: 16px !important;
-        
-        background-color: @card-bg !important;
-        border: 1px solid @border-color !important;
-        border-radius: 12px !important;
-        padding: 18px !important;
-        box-sizing: border-box !important;
-        
-        margin-left: 0 !important;
-        transform: translateZ(0);
+        min-width: 0 !important;
+        max-width: none !important;
+        margin-inline: 0 !important;
+    }
 
-        &, div, span, section, header, table, tr, td {
-            background-color: transparent !important;
+    /* AC 可能给外层写入固定宽度，让结果区以视口为准。 */
+    #search {
+        --ac-results-width: min(3280px, calc(100vw - 48px));
+        box-sizing: border-box;
+        width: var(--ac-results-width) !important;
+        margin-inline: calc((100% - var(--ac-results-width)) / 2) !important;
+    }
+
+    /* AC 在 #rso 上写内联列数，因此在它的直接外层建立网格。 */
+    #search:has(> #rso),
+    #search > :has(> #rso) {
+        --ac-columns: 1;
+        --ac-feature-span: 1;
+        display: grid !important;
+        grid-template-columns: repeat(var(--ac-columns), minmax(0, 1fr));
+        gap: 20px;
+        margin-block: 20px;
+
+        /* 紧凑填充跨列模块旁的空格，键盘焦点按展示行移动。 */
+        @supports (reading-flow: grid-rows) {
+            grid-auto-flow: row dense;
+            reading-flow: grid-rows;
+        }
+
+        @media (min-width: 1200px) { --ac-columns: 2; --ac-feature-span: 2; }
+        @media (min-width: 1800px) { --ac-columns: 3; }
+        @media (min-width: 2400px) { --ac-columns: 4; }
+        @media (min-width: 3000px) { --ac-columns: 5; }
+    }
+
+    #rso {
+        display: contents !important;
+    }
+
+    #rso > div {
+        min-width: 0;
+        margin: 0 !important;
+    }
+
+    /* Google 在结果间插入空占位，避免它们占用一格。 */
+    #rso > .MjjYud:not(:has(> :not(script, style, template, span[id^="fld_"]:empty, span.n6AgNe:empty, div:empty))) {
+        display: none;
+    }
+
+    /* 视频专页把多个结果放在同一组，展开两层外壳后逐张排版。 */
+    #rso > .MjjYud:has(> div > div > .PmEWq),
+    #rso > .MjjYud > div:has(> div > .PmEWq) {
+        display: contents !important;
+    }
+
+    #rso > .MjjYud > div:has(> div > .PmEWq) > span:is([id^="fld_"], .n6AgNe):empty {
+        display: none;
+    }
+
+    #rso > div:not(.ULSxyf):has(a h3),
+    #rso > .MjjYud > div > div:has(> .PmEWq a h3) {
+        box-sizing: border-box;
+        min-width: 0;
+        padding: 16px;
+        background: var(--ac-card-surface, transparent);
+        border: 1px solid var(--ac-card-border, color-mix(in srgb, currentColor 18%, transparent));
+        border-radius: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    /* 赛程、AI 概览和媒体组可以跨两列，组件内部沿用原生布局。 */
+    #rso > .ULSxyf {
+        grid-column: span var(--ac-feature-span);
+        align-self: start;
+    }
+
+    /* 内嵌图片组单独成行，避免图片尺寸撑高同排网页卡片。 */
+    #rso > .ULSxyf:has(#iur) {
+        grid-column: 1 / -1;
+        width: min(100%, 940px);
+        justify-self: center;
+    }
+
+    @media (min-width: 2400px) {
+        #rso > .ULSxyf:has(#n0k4Ie, [role="tablist"]):not(:has(#iur)) {
+            grid-row: span 2;
         }
     }
 
-    /* --- 特殊修复：AI 概览与大宽块 --- */
-    /* 截图左上角那个巨大的 "AI 概览" 或者 "字典解释" */
-    /* 我们让这些特别宽的内容跨越所有列，放在最顶上，或者保持单列但宽度自适应 */
-    
-    /* 方案A：让 AI 概览和字典解释也变成瀑布流的小卡片（推荐，视觉统一） */
-    .MjjYud {
-        width: 100% !important;
-        max-width: 100% !important;
-    }
-    
-    /* 如果 AI 概览内容太多，强制变成卡片样式可能会溢出，这里做防溢出处理 */
-    .MjjYud * {
-        max-width: 100% !important;
-        white-space: normal !important;
-    }
-
-    /* 4. 头部区域重构 (居中) */
-    header, .sfbg, .lJ9FBc { background: @main-bg !important; }
-    
-    #searchform {
-        display: flex !important;
-        justify-content: center !important;
-        width: 100vw !important;
-        top: 0 !important;
-    }
-    
-    .A8SBwf, .RNNXbb, .Ap6sS, .SD5B4e {
-        background-color: @card-bg !important;
-        border: 1px solid @border-color !important;
-        border-radius: 24px !important;
-        /* 3440 屏幕不再按 45vw 膨胀；桌面最大 860px，小屏自动收缩 */
-        width: min(860px, calc(100vw - 160px)) !important;
-        min-width: 0 !important;
-        max-width: 860px !important;
-        margin: 10px auto !important;
-    }
-    
-    /* 彻底隐藏 Logo 占位符，这是偏移的元凶之一 */
-    .logo, #logo, .google-logo, .logo-subtext, a[href^="/webhp"] {
+    #rhs {
         display: none !important;
     }
 
-    /* 5. 导航栏居中 */
-    #hdtb, #hdtbSum, #hdtb-msb {
-        background: @main-bg !important;
-        display: flex !important;
-        justify-content: center !important;
-        width: 100vw !important;
-    }
-    .hdtb-mitem, .MUFPAc { display: inline-block !important; }
-
-    /* 6. 翻页条与底部 */
-    .sp-separator {
-        width: 60% !important;
-        margin: 50px auto !important;
-        background: @card-bg !important;
-        border: 1px solid @border-color !important;
-        column-span: all !important;
-        display: block !important;
-    }
-    
-    #foot, .fbar { background: @main-bg !important; }
-    #rhs { display: none !important; }
-    
-    /* 7. 配色与细节 */
-    h3, h3 em, .LC20lb, a, cite { color: @link-blue !important; text-decoration: none; }
-    .VwiC3b, .MU5S1b, span, em { color: @text-sub !important; }
-    em, b, strong { color: @text-main !important; font-weight: bold; }
-    .H99u6b, .X69S9b, .baS1Yc { background-color: #303134 !important; border-radius: 50%; padding: 2px; }
-    
-    /* 修复 AI 按钮颜色 */
-    .F6F9O, .XQ6p1b { background-color: @card-bg !important; color: @text-main !important; }
-
-    /* 8. Google 图片/购物页：撤销网页结果的五列分栏，交还给原生瀑布流 */
-    &:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result, .sh-dgr__content, .sh-dlr__list-result),
-    &:has(a[href*="udm=2"] [aria-current="page"]),
-    &:has(a[href*="udm=2"] [selected]),
-    &:has(a[href*="tbm=isch"] [aria-current="page"]) {
-        #rso, [data-micp-id="rso"], .srg {
-            display: block !important;
-            column-count: initial !important;
-            column-width: auto !important;
-            column-gap: normal !important;
-            width: calc(100vw - 32px) !important;
-            max-width: none !important;
-            margin: 18px auto !important;
-            overflow: visible !important;
+    @media (min-width: 1440px) {
+        #searchform > div:has(> #tsf) {
+            display: grid !important;
+            grid-column: 1 / -1;
+            grid-template-columns: 1fr 860px 1fr;
+            width: 100%;
         }
 
-        /* 图片/商品瀑布流的外壳全部释放到带鱼屏宽度 */
-        #islmp, #islrg, .islrc, .sh-dgr__content {
-            display: block !important;
-            box-sizing: border-box !important;
-            width: calc(100vw - 32px) !important;
-            min-width: 0 !important;
-            max-width: none !important;
-            margin-left: auto !important;
-            margin-right: auto !important;
-            padding-left: 0 !important;
-            padding-right: 0 !important;
+        #tsf {
+            grid-column: 2;
+            width: 100%;
+            margin-inline: 0 !important;
         }
 
-        /* 上面的通用规则曾把图片页总包装成一张卡片，这里恢复透明全宽外壳 */
-        #rso > div,
-        [data-micp-id="rso"] > div,
-        #islmp > div,
-        #islrg > div {
-            display: block !important;
-            box-sizing: border-box !important;
+        #tsf + div {
+            justify-self: end;
+        }
+
+        #tsf .A8SBwf {
             width: 100% !important;
-            min-width: 0 !important;
-            max-width: none !important;
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-            padding-left: 0 !important;
-            padding-right: 0 !important;
-            background: transparent !important;
-            border: 0 !important;
-            border-radius: 0 !important;
-            box-shadow: none !important;
+            margin-inline: 0 !important;
         }
 
-        /* 不规定图片卡片宽度，让 Google 根据图片比例自行排布。 */
-        .isv-r, .eA0Zlc, .sh-dgr__grid-result, .sh-dlr__list-result {
-            max-width: none !important;
-            padding: 0 !important;
-            background: transparent !important;
-            border: 0 !important;
-            border-radius: 0 !important;
-            box-shadow: none !important;
+        #cnt .GG4mbd:has(.rQTE8b) {
+            grid-column: 1 / -1;
+            margin-inline: auto !important;
+        }
+
+        #cnt .HTOhZ:has(.rQTE8b) {
+            display: flex;
+            justify-content: center;
         }
     }
+}
+
+/* 跟随 Google 当前主题，保留小组件和图片的原生配色。 */
+body[google][data-dt="1"] {
+    color-scheme: dark;
+    --ac-card-surface: #292b31;
+    --ac-card-border: #41434a;
 }
