@@ -130,6 +130,11 @@ body[google]:has(#rso h3):not(:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result,
         align-self: start;
     }
 
+    /* 网页结果中的视频组使用单列，视频专页仍按单条结果排版。 */
+    :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .ULSxyf:has(.vtSz8d) {
+        grid-column: span 1;
+    }
+
     /* 搜索结果中间的图片组独占整行。 */
     :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .ULSxyf:has(#iur) {
         grid-column: 1 / -1;
