@@ -240,3 +240,12 @@ body[google][data-dt="1"] {
     --ac-pager-text: #e8eaf2;
     --ac-pager-icon-filter: brightness(0) invert(1);
 }
+
+/* 图片专页展开外壳，保留 Google 原生瀑布流和预览。 */
+@media (min-width: 1800px) {
+    body[google]:has(#rso .srKDX) #search {
+        --ac-image-width: min(3280px, calc(100vw - 88px));
+        width: var(--ac-image-width) !important;
+        margin-inline: calc((100% - var(--ac-image-width)) / 2) !important;
+    }
+}
