@@ -124,7 +124,7 @@ body[google]:has(#rso h3):not(:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result,
         overflow-wrap: anywhere;
     }
 
-    /* 赛程、AI 概览和媒体组可以跨两列，组件内部沿用原生布局。 */
+    /* 赛程和媒体组可以跨两列，组件内部沿用原生布局。 */
     :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .ULSxyf {
         grid-column: span var(--ac-feature-span);
         align-self: start;
@@ -172,13 +172,8 @@ body[google]:has(#rso h3):not(:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result,
         }
     }
 
-    /* Google 的折叠渐变默认向左右伸出，限制在 AI 概览内部。 */
-    #eKIzJc .iIXkZe.LrrQLb {
-        inset-inline: 0;
-    }
-
     @media (min-width: 2400px) {
-        :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .ULSxyf:has(#n0k4Ie, #eKIzJc, .vtSz8d, [role="tablist"]):not(:has(#iur)) {
+        :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .ULSxyf:has(#n0k4Ie, .vtSz8d, [role="tablist"]):not(:has(#iur)) {
             grid-row: span 2;
         }
     }
@@ -219,6 +214,15 @@ body[google]:has(#rso h3):not(:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result,
             display: flex;
             justify-content: center;
         }
+    }
+}
+
+/* 隐藏 AI 概览及其专用占位，保留同组的图片和网页结果。 */
+body[google] {
+    #eKIzJc,
+    #rso .ULSxyf:has(> .MjjYud #eKIzJc):not(:has(> .MjjYud ~ .MjjYud)),
+    #rcnt > [role="main"] > .SLPe5b:has(#eKIzJc):not(:has(#iur, a h3)) {
+        display: none !important;
     }
 }
 
