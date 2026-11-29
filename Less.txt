@@ -50,7 +50,9 @@ body[google]:has(#rso h3):not(:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result,
         @media (min-width: 3000px) { --ac-columns: 5; }
     }
 
-    #search #rso {
+    /* 某些查询把整页结果包在一个匿名 div 中，展开这层保留各自卡片。 */
+    #search #rso,
+    #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud) {
         display: contents !important;
     }
 
@@ -90,28 +92,28 @@ body[google]:has(#rso h3):not(:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result,
         > span[class$="_gray"] { opacity: .45; }
     }
 
-    #rso > div {
+    :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > div {
         min-width: 0;
         margin: 0 !important;
     }
 
     /* Google 在结果间插入空占位，避免它们占用一格。 */
-    #rso > .MjjYud:not(:has(> :not(script, style, template, span[id^="fld_"]:empty, span.n6AgNe:empty, div:empty))) {
+    :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .MjjYud:not(:has(> :not(script, style, template, span[id^="fld_"]:empty, span.n6AgNe:empty, div:empty))) {
         display: none;
     }
 
     /* 视频专页把多个结果放在同一组，展开两层外壳后逐张排版。 */
-    #rso > .MjjYud:has(> div > div > .PmEWq),
-    #rso > .MjjYud > div:has(> div > .PmEWq) {
+    :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .MjjYud:has(> div > div > .PmEWq),
+    :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .MjjYud > div:has(> div > .PmEWq) {
         display: contents !important;
     }
 
-    #rso > .MjjYud > div:has(> div > .PmEWq) > span:is([id^="fld_"], .n6AgNe):empty {
+    :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .MjjYud > div:has(> div > .PmEWq) > span:is([id^="fld_"], .n6AgNe):empty {
         display: none;
     }
 
-    #rso > div:not(.ULSxyf):has(a h3),
-    #rso > .MjjYud > div > div:has(> .PmEWq a h3) {
+    :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > div:not(.ULSxyf, :has(> .MjjYud ~ .MjjYud)):has(a h3),
+    :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .MjjYud > div > div:has(> .PmEWq a h3) {
         box-sizing: border-box;
         min-width: 0;
         padding: 16px;
@@ -122,20 +124,55 @@ body[google]:has(#rso h3):not(:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result,
     }
 
     /* 赛程、AI 概览和媒体组可以跨两列，组件内部沿用原生布局。 */
-    #rso > .ULSxyf {
+    :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .ULSxyf {
         grid-column: span var(--ac-feature-span);
         align-self: start;
     }
 
-    /* 内嵌图片组单独成行，避免图片尺寸撑高同排网页卡片。 */
-    #rso > .ULSxyf:has(#iur) {
+    /* 搜索结果中间的图片组独占整行。 */
+    :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .ULSxyf:has(#iur) {
         grid-column: 1 / -1;
-        width: min(100%, 940px);
-        justify-self: center;
+        width: 100%;
+    }
+
+    @media (min-width: 1800px) {
+        /* Google 也会把图片组放在主结果网格之前。 */
+        #rcnt > [role="main"] > .SLPe5b:has(#iur) {
+            box-sizing: border-box;
+            width: var(--ac-results-width) !important;
+            max-width: none !important;
+            margin-inline: calc((100% - var(--ac-results-width)) / 2) !important;
+        }
+
+        /* 保留原生横向轨道，用较均衡的宽度分配两排缩略图。 */
+        #iur .ZGKPYc > .vCUuC {
+            flex-basis: clamp(158px, 9vw, 310px);
+        }
+
+        /* 横向增加图片位，控制缩略图高度并保留原图比例。 */
+        #iur .cakeVe {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 0 !important;
+
+            .vCUuC {
+                width: auto !important;
+                min-width: 0;
+                margin: 0 !important;
+            }
+
+            .pb66sc {
+                height: clamp(140px, 13vh, 180px) !important;
+                padding-top: 0 !important;
+            }
+
+            .pb66sc img { object-fit: contain; }
+        }
     }
 
     @media (min-width: 2400px) {
-        #rso > .ULSxyf:has(#n0k4Ie, [role="tablist"]):not(:has(#iur)) {
+        :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .ULSxyf:has(#n0k4Ie, [role="tablist"]):not(:has(#iur)) {
             grid-row: span 2;
         }
     }
