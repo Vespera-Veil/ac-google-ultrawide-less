@@ -1,5 +1,7 @@
 /* AC 百度 · Google 超宽屏对齐卡片布局 */
 body[google]:has(#rso h3):not(:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result, .sh-dgr__content, .sh-dlr__list-result, a[href*="udm=2"] [aria-current="page"], a[href*="udm=2"] [selected], a[href*="tbm=isch"] [aria-current="page"])) {
+    --ac-results-width: min(3280px, calc(100vw - 48px));
+
     #rcnt {
         display: block !important;
         box-sizing: border-box;
@@ -18,8 +20,8 @@ body[google]:has(#rso h3):not(:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result,
     }
 
     /* AC 可能给外层写入固定宽度，让结果区以视口为准。 */
-    #search {
-        --ac-results-width: min(3280px, calc(100vw - 48px));
+    #search,
+    #center_col > .sp-separator.AC ~ #rso {
         box-sizing: border-box;
         width: var(--ac-results-width) !important;
         margin-inline: calc((100% - var(--ac-results-width)) / 2) !important;
@@ -27,7 +29,8 @@ body[google]:has(#rso h3):not(:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result,
 
     /* AC 在 #rso 上写内联列数，因此在它的直接外层建立网格。 */
     #search:has(> #rso),
-    #search > :has(> #rso) {
+    #search > :has(> #rso),
+    #center_col > .sp-separator.AC ~ #rso {
         --ac-columns: 1;
         --ac-feature-span: 1;
         display: grid !important;
@@ -47,8 +50,44 @@ body[google]:has(#rso h3):not(:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result,
         @media (min-width: 3000px) { --ac-columns: 5; }
     }
 
-    #rso {
+    #search #rso {
         display: contents !important;
+    }
+
+    /* 自动翻页分隔条保留页码和四个跳转按钮。 */
+    #center_col > .sp-separator.AC {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        box-sizing: border-box;
+        width: fit-content;
+        min-width: 0 !important;
+        max-width: 100%;
+        margin: 28px auto 14px;
+        padding: 4px 10px !important;
+        color: var(--ac-pager-text, #3c4043);
+        background-color: var(--ac-pager-surface, #f7f8fa) !important;
+        border-color: var(--ac-card-border, #dadce0) !important;
+        box-shadow: none;
+
+        a, a span {
+            /* AC 用内联 !important 指定页码颜色，改用文字填充色。 */
+            -webkit-text-fill-color: var(--ac-pager-text, #3c4043);
+            text-shadow: none !important;
+        }
+
+        a { margin: 0 6px 0 0 !important; }
+        a span { margin-inline: 0; }
+
+        > span[id^="sp-sp-go"] {
+            margin: 0;
+            background-position: center;
+            background-repeat: no-repeat;
+            filter: var(--ac-pager-icon-filter, none);
+        }
+
+        > span[class$="_gray"] { opacity: .45; }
     }
 
     #rso > div {
@@ -145,4 +184,7 @@ body[google][data-dt="1"] {
     color-scheme: dark;
     --ac-card-surface: #292b31;
     --ac-card-border: #41434a;
+    --ac-pager-surface: #292b31;
+    --ac-pager-text: #e8eaf2;
+    --ac-pager-icon-filter: brightness(0) invert(1);
 }
