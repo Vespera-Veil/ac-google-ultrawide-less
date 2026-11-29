@@ -36,6 +36,7 @@ body[google]:has(#rso h3):not(:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result,
         display: grid !important;
         grid-template-columns: repeat(var(--ac-columns), minmax(0, 1fr));
         gap: 20px;
+        align-items: start;
         margin-block: 20px;
 
         /* 紧凑填充跨列模块旁的空格，键盘焦点按展示行移动。 */
@@ -171,8 +172,13 @@ body[google]:has(#rso h3):not(:has(#islmp, #islrg, .islrc, .sh-dgr__grid-result,
         }
     }
 
+    /* Google 的折叠渐变默认向左右伸出，限制在 AI 概览内部。 */
+    #eKIzJc .iIXkZe.LrrQLb {
+        inset-inline: 0;
+    }
+
     @media (min-width: 2400px) {
-        :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .ULSxyf:has(#n0k4Ie, [role="tablist"]):not(:has(#iur)) {
+        :is(#rso, #rso > div:not([class], [id]):has(> .MjjYud ~ .MjjYud)) > .ULSxyf:has(#n0k4Ie, #eKIzJc, .vtSz8d, [role="tablist"]):not(:has(#iur)) {
             grid-row: span 2;
         }
     }
