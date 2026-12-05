@@ -250,3 +250,21 @@ body[google][data-dt="1"] {
         margin-inline: calc((100% - var(--ac-image-width)) / 2) !important;
     }
 }
+
+/* 让 AC 结果卡片内层跟随 Google 配色。 */
+body[google] :is(#rso, #rhs) :is(.A6K0A, div[two-child]) {
+    background-color: color-mix(in srgb, var(--xhUGwc, #22242a) 94%, var(--YLNNHc, #e8eaf2)) !important;
+    border-color: color-mix(in srgb, var(--xhUGwc, #22242a) 78%, var(--YLNNHc, #e8eaf2)) !important;
+
+    h3 { color: var(--JKqx2, #8ab4f8) !important; }
+}
+
+@media (min-width: 2400px) {
+    body[google] #rso #iur .cakeVe {
+        display: grid !important;
+        grid-template-columns: repeat(10, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+
+        .pb66sc img { width: 100%; object-fit: contain; }
+    }
+}
